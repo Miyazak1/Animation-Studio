@@ -1,0 +1,23 @@
+{
+  "id": "demo",
+  "currentStage": 5,
+  "title": "轨道站",
+  "edition": "示例稿",
+  "fps": "24",
+  "aspect": "2:1",
+  "shots": "shots.csv",
+  "dialogue": "dialogue.csv",
+  "novel": "novel.txt",
+  "script": "script.txt",
+  "master": "reference.png",
+  "gates": [
+    "剧本与文字分镜",
+    "美术方向",
+    "世界与场景氛围",
+    "人物、生物与道具造型",
+    "视觉设定与空间",
+    "关键镜头与摄影",
+    "分镜与动态审片",
+    "最终成片"
+  ]
+}

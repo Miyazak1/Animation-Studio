@@ -1,0 +1,48 @@
+#layoutKey{gap:7px;font-size:13px;margin-left:auto;flex:none}
+#layoutKey svg{width:18px;height:18px}
+.layoutMode{width:100%;text-align:left;justify-content:flex-start;gap:16px;padding:15px;margin:5px 0}
+.layoutMode small{display:block;margin-top:5px;font-weight:400}
+.paired #edges,.full #edges{display:none}
+.paired #area>.rail{display:none}
+.paired .info{display:none}
+.paired .tree{left:0}
+.paired #top .search{width:min(20vw,260px)}
+.paired #top .keys{display:none}
+.monitor:not(.full){grid-template-rows:48px minmax(0,1fr) 46px}
+.monitor:not(.full) #status{display:flex;justify-content:flex-start;background:#151515;color:#c7c7c7;gap:14px;font-size:14px;padding:0 22px;border-top:1px solid #ffffff14}
+.monitor:not(.full) #status button{color:#ddd}
+.monitor #top{background:#161616;color:#efefef;border-bottom:1px solid #ffffff14}
+.monitor #top strong{display:block;font-size:17px;font-weight:500}
+.monitor #top img{width:28px;height:28px}
+.monitor .view{background:#101010}
+.monitor .view .tools{background:#151515;min-height:62px;padding:8px 17px}
+.monitor .view .tools h2{font-size:18px}
+.monitor .view .screen{margin:12px}
+.monitor .view .overlay .screen,.monitor .view .pair .screen{margin:0}
+.monitor .view .controls{background:#171717;padding:6px 18px;min-height:48px}
+.monitor .view .controls #zoom,.monitor .view .controls [data-do=original]{display:none}
+.monitor .view .controls [data-do=pin],.monitor .view .controls [data-do=fit]{background:none}
+.monitor .view .controls .soft{background:transparent}
+.monitor .strip{gap:10px;padding:12px 16px 15px;background:#161616}
+.monitor .strip button{width:clamp(105px,19vw,225px);height:auto;aspect-ratio:1.94;border-radius:6px}
+.monitor .strip .pick{border-radius:5px}
+.monitor .strip .chosen{background:#f5bd76;color:#23180c}
+body.full .view .screen{margin:0}
+body.full .view>.tools,body.full .view>.segment,body.full .view>.controls{position:absolute;z-index:6;left:0;right:0;opacity:.94}
+body.full .view>.tools,body.full .view>.segment{top:0}
+body.full .view>.controls{bottom:0}
+body.full .view>.controls:has(#seek){bottom:56px}
+body.full.idle .view .controls,body.full.idle .view .tools,body.full.idle .view .segment,body.full.idle .screening>.tools{display:none}
+body.full.idle .screen{cursor:none}
+body.full.idle .screen img{cursor:none}
+@media(max-width:900px){#layoutKey span,.paired #top .project,.paired #top .search .keys{display:none}.monitor .view .tools{min-height:44px}.monitor .view .tools h2{font-size:15px}.monitor .view .controls{padding:4px 8px}.monitor:not(.full) #status{font-size:12px;gap:6px;padding:0 10px}}
+
+.monitor .strip{scrollbar-width:none}
+.paired #area>.rail{display:none}
+.paired .tree{left:0}
+.paired .view .controls:has(#seek){flex-wrap:nowrap;overflow-x:auto}
+.paired .view .controls:has(#seek) button{flex:none}
+body.full .view .controls:has(#seek){flex-wrap:nowrap;overflow-x:auto}
+body.full .view .controls:has(#seek) button{flex:none}
+
+#windowLabel[hidden]{display:none}
