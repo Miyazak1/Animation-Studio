@@ -29,3 +29,9 @@ studio-host/sdk/
 studio-host/bin/
 __pycache__/
 !/.gitattributes
+!/packaging/*.ps1
+!/packaging/*.iss
+!/packaging/*.py
+!/packaging/*.md
+!/.github/workflows/release-3.5.yml
+/dist/

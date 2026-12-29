@@ -1,0 +1,28 @@
+name: Release Animation Studio 3.5.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-3.5.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build installer
+        shell: pwsh
+        run: ./packaging/build.ps1
+      - name: Check installation and upgrade
+        shell: pwsh
+        run: ./packaging/test.ps1
+      - name: Publish installer and checksum
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v3.5.0 dist/Animation-Studio-3.5.0-win-x64.exe dist/SHA256SUMS.txt --target "$env:GITHUB_SHA" --title "Animation Studio 3.5.0 · Windows x64" --notes-file packaging/release.md

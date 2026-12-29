@@ -2,7 +2,11 @@
 
 面向动画导演的 Windows 制作工作台。用 Codex 或其他 Agent 整理脚本与资产，在工作台里比较版本、观看样片、记录审核意见。V3.5 按 22 个制作阶段切换工作区，导演保留最终审核权。
 
-## 快速开始
+## Windows 安装包
+
+在 [GitHub Releases](https://github.com/Miyazak1/Animation-Studio/releases/latest) 下载 Windows x64 的 .exe 安装包，按向导安装。内置 Python 和 Pillow，需系统提供 .NET Framework 4.8 和 WebView2 Runtime。详见[安装说明](packaging/release.md)。
+
+## 从源码启动
 
 准备 Windows x64、.NET Framework 4.8、WebView2 Runtime、PowerShell 7、Git 和 Python 3.11 或更高版本。在 PowerShell 中执行以下命令。
 
