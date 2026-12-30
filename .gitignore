@@ -33,5 +33,5 @@ __pycache__/
 !/packaging/*.iss
 !/packaging/*.py
 !/packaging/*.md
-!/.github/workflows/release-3.5.yml
+!/.github/workflows/release-4.0.yml
 /dist/

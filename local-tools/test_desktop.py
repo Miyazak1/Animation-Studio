@@ -8,7 +8,7 @@ with tempfile.TemporaryDirectory() as td:
     for d in ('studio-ui','studio-host/bin','animation-production-control'):
         shutil.copytree(root/d,work/d)
     for d in ('制作总控','local-tools','剧情试镜'):(work/d).mkdir()
-    for f in ('studio.py','production.py','video_adapter.py','cloud.py','cloud_jobs.py'):shutil.copy(root/'local-tools'/f,work/'local-tools')
+    for f in ('studio.py','production.py','video_adapter.py','cloud.py','cloud_jobs.py','spatial.py','routes.py'):shutil.copy(root/'local-tools'/f,work/'local-tools')
     cfg=json.loads((root/'制作总控/project.json').read_text(encoding='utf-8'))
     cfg.update(novel='none',script='fixture.txt',master='fixture.jpg')
     (work/'制作总控/project.json').write_text(json.dumps(cfg),encoding='utf-8')
@@ -20,6 +20,12 @@ with tempfile.TemporaryDirectory() as td:
         return json.loads(subprocess.check_output([sys.executable,'-B','local-tools/studio.py'],cwd=work,input=json.dumps(a).encode()))['data']
     shutil.copy(root/'制作总控/资产拆解.json',work/'制作总控')
     invoke(op='init')
+    invoke(op='designplan',subject='LAB',name='隔离样本',kind='场景',required=['概念图'],rev=0,note='隔离验证')
+    (work/'test.blend').write_bytes(b'placeholder for UI test only')
+    model=invoke(op='designadd',subject='LAB',type='blockout',family='LAB-MODEL',path='test.blend',name='空间草模')['id']
+    img=next((work/'剧情试镜').glob('*.png'))
+    image=invoke(op='designadd',subject='LAB',type='output',family='LAB-IMAGE',role='灰模',deps=[model],name='大门',path=str(img),shots=['P01-01'])['id']
+    invoke(op='setroute',scope='shot',key='P01-01',route='C',rev=0,note='隔离验证')
     keys=['TEST-P12@v02','TEST-P12@v01']
     assert invoke(op='stage')['stage']==5
     cs=(root/'studio-host/Studio.cs').read_text(encoding='utf8')
@@ -42,7 +48,7 @@ let automation=setInterval(()=>{
  tab('overview');click(6);
  if(view!=='worlds'||!temporary()||visiting!==6)return;
  tab('overview');click(5);
- if(view==='breakdown'&&!temporary()&&D.phase.stage===5)act('subject:JO')
+ if(view==='breakdown'&&!temporary()&&D.phase.stage===5)act('subject:PILOT')
  }
  if(view==='viewer'&&!once&&document.querySelector('.screen img')?.naturalWidth){
  once=true;document.querySelector('[data-do="pin"]').click();
@@ -60,7 +66,7 @@ let automation=setInterval(()=>{
  },500);
  }
 },150);
-setTimeout(()=>post('window',{cmd:'exit'}),20500);
+setTimeout(()=>post('window',{cmd:'exit'}),27000);
 """)
     def wait_view(view,stage,temp=False):
         for _ in range(60):
@@ -79,6 +85,18 @@ setTimeout(()=>post('window',{cmd:'exit'}),20500);
         else:raise AssertionError('stage cards')
         assert invoke(op='stage')==before
         print('PASS clickable stage cards 04, 06, 05 without progress change')
+        invoke(op='focus',view='modeling',subject='LAB',ids=[model])
+        wait_view('modeling',5,True)
+        assert invoke(op='selection')['current']==model
+        invoke(op='focus',view='routes',shot='P01-01')
+        wait_view('routes',5,True)
+        route=invoke(op='selection')
+        assert route['route']=='C' and route['shot']=='P01-01', route
+        invoke(op='focus',view='modeling',ids=[image])
+        wait_view('modeling',5,True)
+        assert invoke(op='selection')['current']==image and invoke(op='selection')['subject']=='LAB'
+        assert invoke(op='stage')==before
+        print('PASS V4 model, route and image navigation, selection and unchanged stage')
         task=invoke(op='plan',stage=2,name='主任务')[0]
         invoke(op='task',num=task['num'],rev=task['rev'],state='制作中')
         wait_view('writing',2)
@@ -108,7 +126,7 @@ setTimeout(()=>post('window',{cmd:'exit'}),20500);
         print('PASS subject -> board -> restore -> center pin')
         t=invoke(op='focus',view='compare',ids=keys)
         wait_view('compare',5)
-        assert app.wait(timeout=25)==0
+        assert app.wait(timeout=34)==0
     print('PASS live stage 05 -> 02 -> temporary samples -> workspace 02 -> 05')
     sel=invoke(op='selection')
     assert sel['ids']==keys and sel['compareA']==keys[0] and sel['compareB']==sel['current']==keys[1],sel

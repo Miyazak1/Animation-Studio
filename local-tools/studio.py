@@ -3,7 +3,7 @@ import csv, datetime as dt, hashlib, json, os, re, sqlite3, sys, uuid, shutil
 from pathlib import Path
 from contextlib import closing
 import production as prod
-import cloud,cloud_jobs
+import cloud,cloud_jobs,spatial,routes
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "制作总控"
@@ -62,15 +62,21 @@ def blockers(keys):
         if not r['active'] or r['state']!='正式通过':issues.append(k+' 未采用或需复核')
         try:checkfile(r)
         except (ValueError,OSError):issues.append(k+' 原件异常')
+        if r['active'] and r['state']=='正式通过':
+            module=sys.modules[__name__]
+            issues.extend(spatial.issues(module,k,check=False,proof=True))
+            issues.extend(spatial.verify_source(module,k))
         for p in parents(k):visit(p)
     for k in keys:visit(k)
     return issues
-def add(a,seed=False):
+def add(a,seed=False,design=False):
     family=a['family']; grade=a.get('grade','S')
     require(re.fullmatch('[A-Z0-9_-]{1,60}',family) and grade in ['S','A','B'],'编号或等级无效')
     gate=family in gate_names
     require(gate or a.get('kind')!='审核节点','未知审核节点')
     require(not gate or grade=='S','审核节点必须为 S 级')
+    if not seed and not design:
+        require(not c.execute('select 1 from design_items d join versions v using(id) where v.family=?',(family,)).fetchone(),'请用 designadd 延续设计系列')
     old=c.execute('select grade from versions where family=?',(family,)).fetchone()
     require(not old or old[0]==grade,'同一资产不得更改审核等级')
     v=c.execute('select coalesce(max(v),0)+1 from versions where family=?',(family,)).fetchone()[0]
@@ -85,7 +91,8 @@ def add(a,seed=False):
     path=origin=sha=''
     if a.get('path'):
         src=resolve(a['path']);origin=src.relative_to(ROOT).as_posix()
-        require(src.suffix.lower() in '.png .jpg .jpeg .bmp .pdf .txt .md .docx .csv .wav .mp4 .mov .json'.split(),'不支持此格式')
+        require(src.suffix.lower() in '.png .jpg .jpeg .bmp .pdf .txt .md .docx .csv .wav .mp4 .mov .json'.split() or
+                (design and src.suffix.lower()=='.blend'),'模型工程请通过 designadd 登记，其余请使用受支持的格式')
         sha=digest(src)
         dest=BASE/'原件'/family/(k+'-'+sha[:12]+src.suffix.lower())
         dest.parent.mkdir(parents=True,exist_ok=True)
@@ -100,7 +107,7 @@ def add(a,seed=False):
         values(?,?,?,?,?,?,?,?,?,?,?,?)''',(k,family,v,name,'审核节点' if gate else a.get('kind','设定'),grade,page,path,origin,sha,state,a.get('context','')))
     c.executemany('insert into links values(?,?)',[(k,t) for t in links])
     c.executemany('insert into deps values(?,?)',[(k,t) for t in deps])
-    if path and c.execute("pragma user_version").fetchone()[0]==3:prod.imginfo(sys.modules[__name__],k,path)
+    if path and c.execute("pragma user_version").fetchone()[0]>=3:prod.imginfo(sys.modules[__name__],k,path)
     event(k,'迁移' if seed else '登记',state,a.get('context','') or origin)
     return k
 gate_names={'G%02d'%i:n for i,n in enumerate(cfg['gates'],1)} | prod.samples
@@ -153,7 +160,8 @@ def mutate(a):
                 prev=prod.gates[prod.gates.index(r['family'])-1]
                 require(any(one(p)['family']==prev for p in parents(k)),'需绑定前一审核节点 '+prev+' 的采用版本')
             require(a.get('confirm')==k,'请明确确认本次采用的版本')
-            problems=blockers(parents(k))
+            problems=blockers(parents(k))+spatial.issues(sys.modules[__name__],k)
+            problems.extend(spatial.verify_source(sys.modules[__name__],k,adopting=True))
             require(not problems,'上游依赖未满足，先保留候选。'+'；'.join(problems))
         changed=previous if (adopted or r['active']) else []
         for old in changed:
@@ -184,6 +192,9 @@ def queue(a):
         if stage in (10,11) or stage>=17:require(formal,'正式阶段必须标明 formal，样片试验用阶段 12–16')
         inserted=c.execute("insert into tasks(name,stage,priority,state,needs,formal,note) values(?,?,?,?,?,?,?)",
           (a['name'],stage,int(a.get('priority',0)),'待制作',json.dumps(need),int(formal),a.get('note','')))
+        selected=a.get('shots',[])
+        require(set(selected)<=set(shots),'请提供有效的任务镜号')
+        c.executemany('insert into task_shots values(?,?)',[(inserted.lastrowid,x) for x in dict.fromkeys(selected)])
         event(None,'总控','排期',str(inserted.lastrowid)+' '+a['name'])
     elif op=='task':
         item=c.execute('select * from tasks where num=?',(a['num'],)).fetchone()
@@ -201,7 +212,7 @@ def queue(a):
         if to=='制作中' and item['state']!='制作中' and a.get('primary',True):
             prod.change_stage(sys.modules[__name__],item['stage'],a.get('stageRev',prod.workspace(sys.modules[__name__])['rev']),'开工 #'+str(item['num']))
         event(None,'总控',to,str(item['num'])+' '+item['name']+' '+result)
-    return [dict(dict(t),issues=task_issues(t)) for t in c.execute('select * from tasks order by priority desc,num')]
+    return [dict(dict(t),shots=ids('select shot from task_shots where num=?',t['num']),issues=task_issues(t)) for t in c.execute('select * from tasks order by priority desc,num')]
 
 def task_issues(t):
     need=json.loads(t['needs'])
@@ -211,6 +222,11 @@ def task_issues(t):
     for family in prod.needed(t['stage']):
         if not any(k.split('@')[0]==family for k in need):problems.append('待指定 '+family+' 的采用版本')
     if t['state']=='已完成' and t['output']:problems+=blockers([t['output']])
+    if 17<=t['stage']<=19 and c.execute('select 1 from route_log').fetchone():
+        routing=routes.Routing(sys.modules[__name__])
+        keys=ids('select shot from task_shots where num=?',t['num']) or shots
+        for key in keys:
+            problems.extend(key+' '+msg for msg in routing.resolve('shot',key)['issues'])
     return problems
 
 def run(a):
@@ -230,14 +246,25 @@ def run(a):
     try:
         c.execute('pragma foreign_keys=on')
         if op=='init':c.executescript(schema)
-        c.execute('begin immediate' if op in ('quote','generate','reconcile') or op in ('init','add','review','precheck','link','plan','task','migrate','packet','handoff','take','annotation','cut','movie','pin','setstage','scanadd') else 'begin')
+        s=sys.modules[__name__]
+        version=c.execute('pragma user_version').fetchone()[0]
+        require(version<=4,'项目库版本较新，请使用匹配的工作台')
+        require(version>=3 or op in ('init','migrate'),'请先备份并执行 migrate')
+        c.execute('begin immediate' if version<4 or op in ('quote','generate','reconcile','designplan','designadd','designbind','setroute','bindscene','routesample') or op in ('init','add','review','precheck','link','plan','task','migrate','packet','handoff','take','annotation','cut','movie','pin','setstage','scanadd') else 'begin')
         if op=='init':init()
         if op in ('init','migrate'):prod.migrate(sys.modules[__name__])
+        if version<4:
+            spatial.migrate(s)
+            routes.migrate(s)
+            c.execute('create table if not exists task_shots(num integer references tasks,shot text,primary key(num,shot))')
+            c.execute('pragma user_version=4')
         seq=c.execute('select coalesce(max(seq),0) from events').fetchone()[0]
         if op in ('snapshot','init','desktop'):
             result={'phase':prod.workspace(sys.modules[__name__]),'seq':seq,'items':snapshot(),'project':cfg['id'],'tasks':queue(dict(op='tasks'))}
-            if op=='desktop':result.update(prod.desktop(sys.modules[__name__]))
-        elif op=='migrate':result={'version':3,'shots':len(shots)}
+            if op=='desktop':result.update(prod.desktop(s),v4=dict(spatial.graph(s),routes=routes.desktop(s)))
+        elif op=='migrate':result={'version':4,'shots':len(shots)}
+        elif op in spatial.ops:result=spatial.run(s,a)
+        elif op in routes.ops:result=routes.run(s,a)
         elif op in cloud.ops:result=cloud_jobs.run(sys.modules[__name__],a)
         elif op in prod.ops:result=prod.run(sys.modules[__name__],a)
         elif op in ('plan','tasks','task'):result=queue(a)

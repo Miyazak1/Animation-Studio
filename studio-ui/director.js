@@ -44,7 +44,7 @@ function inventory(){
  const rows=visible.filter(r=>(!category||r.kind===category)&&keytext(r));
  let row=rows.find(r=>r.family===subject)||rows[0];subject=row?.family||'';
  let nav=['',...cats].map(k=>B(k||'全部线索','cat:'+k,'','navitem '+(k===category?'on':''))).join('');
- let head=briefRail(packTitle(view),nav+'<hr>'+B('文字分镜','tab:shots','doc','navitem')+B('视觉参考','tab:visual','image','navitem')+B('原著与剧本','tab:writing','stack','navitem'));
+ let head=briefRail(packTitle(view),nav+'<hr>'+B('参考与建模','tab:modeling','cube','navitem')+B('制作路线','tab:routes','route','navitem')+B('文字分镜','tab:shots','doc','navitem')+B('视觉参考','tab:visual','image','navitem')+B('原著与剧本','tab:writing','stack','navitem'));
  if(!plan.rows.length)return head+'<main>'+tools(packTitle(view))+empty(plan.stale?'逐镜表已变化，请重新核对清单':'尚未登记资产线索','在 Codex 中按逐镜表整理本阶段资产。')+'</main>';
  const titles={breakdown:'逐镜清单',worlds:'氛围与尺度',design:'造型与结构',space:'空间与光色'};
  const status=r=>{let vs=families(r);return r.evidence!=='画面线索'?r.evidence:vs.some(t=>t.state==='需复核')?'需复核':vs.some(t=>t.active==='1'&&t.state==='正式通过')?'已采用':vs.some(t=>t.state==='待审核')?'待审核':vs.length?'有版本':'待设计'};
@@ -54,7 +54,7 @@ function inventory(){
  const versions=families(row).filter(media),evidence=D.shots.filter(t=>row.shots.includes(t.镜号)),pages=new Set(row.shots.map(s=>s.split('-')[0]));
  const refs=items.filter(t=>isImg(t)&&pages.has(t.page)&&!t.shots);
  const actual=items.filter(t=>media(t)&&t.shots.split(' | ').some(k=>row.shots.includes(k))&&!versions.includes(t));
- return body+'<aside class="sheet scroll"><h2>'+E(row.name)+'</h2><p>'+E(row.brief)+'</p>'+
+ return body+'<aside class="sheet scroll"><h2>'+E(row.name)+'</h2><p>'+E(row.brief)+'</p>'+(subject4(row.family)?'<div class="sroute4">'+B('参考与建模','subject4:'+row.family,'cube','soft')+(row.kind==='场景'?B('制作路线','scene4:'+row.family,'route'):'')+'</div>':'')+
  (versions.length?lane(versions,'设计版本'):'')+(actual.length?lane(actual,'关联镜头素材'):'')+
  (refs.length?'<details open><summary>同页试镜 · 仅供参考</summary>'+lane(refs)+'</details>':'')+
  '<h3>逐镜依据</h3>'+evidence.map(t=>'<button class="evidence" data-do="read:'+E(t.镜号)+'"><small>'+E(t.镜号)+'　'+E(t.机位)+'</small>'+E(t.画面)+'</button>').join('')+'</aside>'
@@ -92,7 +92,7 @@ function rushes(k){
  let [gate,hint]=info[k];
  let out='<h1>'+packTitle(k)+'</h1><p class="dim">'+hint+'</p>'+(gate?gateCard(gate):'');
  if(k==='sound'||k==='sequence')out+=B('查看剪辑选段','tab:cuts','timeline');
- if(k==='animatic'||k==='keyframes')out+=B('文字分镜','tab:shots','doc');
+ if(k==='animatic'||k==='keyframes')out+=B('文字分镜','tab:shots','doc')+B('参考与建模','tab:modeling','cube')+B('制作路线','tab:routes','route');
  if(k==='delivery')out+='<p>'+D.items.filter(r=>r.state==='需复核').length+' 项需复核　·　'+D.items.filter(r=>r.state==='待审核').length+' 项待审核</p>'+'<details><summary>核对审核节点</summary>'+gates()+'</details>'+B('查看项目文档','tab:docs','doc');
  if(k==='keyframes')out+=lane(rows,'试镜与参考 · 含历史探索');
  else out+=rows.map(r=>'<article class="flex wrap">'+B(title(r),'open:'+r.id,isVid(r)?'play':'image')+badge(r)+grow+revise(r)+B('审核','review:'+r.id,'check')+notesFor(r)+'</article>').join('')||empty('暂无匹配的材料','');

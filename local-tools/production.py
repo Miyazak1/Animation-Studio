@@ -13,7 +13,7 @@ def needed(stage):
 
 def migrate(s):
     c=s.c
-    if c.execute('pragma user_version').fetchone()[0]==3:return
+    if c.execute('pragma user_version').fetchone()[0]>=3:return
     for ddl in [
     'create table shot_index(shot text primary key,payload text)',
     'create table packets(id text primary key,shot text references shot_index,segment text,plan text,prompt_rev integer,body text,created text,unique(shot,segment,plan,prompt_rev))',
@@ -52,6 +52,7 @@ def data(s):
                 cuts=[dict(r,parts=json.loads(r['parts'])) for r in rows(c,'select * from cuts order by num desc')])
 def sources(s):
     files=[s.cfg['novel'],s.cfg['script'],'制作总控/进度.md','animation-production-control/references/stages.md','animation-production-control/references/review.md','animation-production-control/references/video.md','animation-production-control/SKILL.md']
+    files+=['animation-production-control/references/spatial.md','local-tools/建模与路线.md']
     files+=sorted(p.name for p in s.ROOT.iterdir() if p.suffix.lower() in {'.docx','.doc','.pdf','.md','.txt'} and p.name not in files)
     return [s.ROOT/p for p in files if (s.ROOT/p).is_file()]
 def chart(s):
@@ -147,13 +148,18 @@ def inspect_movie(path):
             if not frames or not scale or not length:break
             return dict(width=w>>16,height=h>>16,duration=length/scale,frames=frames,fps=frames*scale/length,variable=count!=1)
     raise ValueError('请使用带完整时间表的 MP4 或 MOV')
-def check_job(s,b):
+def check_job(s,b,shot=None):
     if b['mode']=='正式':
+        import spatial
+        spatial.check_route(s,shot,b.get('routing'),b.get('refs',[]))
         deps=b['deps']
         issues=s.blockers(deps)
         missing=set(needed(17))-{s.one(k)['family'] for k in deps}
         s.require(not issues and not missing,'正式生产待审 '+','.join(sorted(missing)+issues))
-    for ref in b['refs']:s.checkfile(s.one(ref['id']))
+    for ref in b['refs']:
+        item=s.one(ref['id'])
+        s.require(Path(item['path']).suffix.lower()!='.blend','请使用工程回图，不能发送 Blender 原工程')
+        s.checkfile(item)
 def run(s,a):
     op=a['op'];c=s.c;require=s.require
     if op=='breakdown':return breakdown(s)
@@ -175,7 +181,7 @@ def run(s,a):
         keys=a.get('ids',[]);shot=a.get('shot','')
         for k in keys:s.one(k)
         view=a.get('view','viewer' if keys else 'shots')
-        require(view in homes or view in ('layout','settings','generate','board','workspace','writing','visual','library','viewer','compare','shots','wall','production','samples','review','cuts','overview','docs'),'工作区不存在')
+        require(view in homes or view in ('modeling','routes','layout','settings','generate','board','workspace','writing','visual','library','viewer','compare','shots','wall','production','samples','review','cuts','overview','docs'),'工作区不存在')
         require(not shot or shot in s.shots,'镜号无效')
         require(view!='viewer' or len(keys)>=1,'需指定目标版本')
         if view=='board':
@@ -189,7 +195,14 @@ def run(s,a):
                 return 'img' if ext in ('.jpg','.png','.jpeg','.bmp') else 'video' if ext in ('.mp4','.mov') else None
             require(media_type(keys[0]) and media_type(keys[0])==media_type(keys[1]),'仅可对比相同类型的图片或视频')
         subject=a.get('subject','')
-        if subject:
+        if subject and view=='modeling':
+            import spatial
+            require(subject in spatial.subjects(s),'没有该建模资产')
+            require(all((spatial.node(s,k) or {}).get('subject')==subject for k in keys),'建模资产与版本不匹配')
+        elif subject and view=='routes':
+            import routes
+            require(subject in routes.Routing(s).scenes,'路线场景不存在')
+        elif subject:
             row=next((r for r in breakdown(s)['rows'] if r['family']==subject),None)
             require(row and view in ('breakdown','worlds','design','space') and row['kind'] in {'breakdown':[row['kind']],'worlds':['场景'],'space':['场景','图文'],'design':['人物','生物','服装','道具']}[view],'该工作区没有这项资产线索')
         if a.get('packet'):
@@ -222,9 +235,13 @@ def run(s,a):
         require(b['mode'] in ('样片','正式'),'模式无效')
         for r in b['refs']:
             require(r['role'],'请标明参考图用途')
-            if b['mode']=='正式' and r['id'] not in b['deps']:b['deps'].append(r['id'])
+            if r['id'] not in b['deps']:b['deps'].append(r['id'])
         for k in b['deps']:s.one(k)
-        check_job(s,b)
+        import routes
+        info=routes.check(s,shot)
+        b['routing']={k:info[k] for k in ('stamp','route','sample','source','sourceKey')}
+        if b['mode']=='正式' and info['sample'] and info['sample'] not in b['deps']:b['deps'].append(info['sample'])
+        check_job(s,b,shot)
         c.execute('insert into packets values(?,?,?,?,?,?,?)',(pid,shot,seg,plan,rev,encode(b),s.now()))
         for i,r in enumerate(b['refs']):c.execute('insert into refs values(?,?,?,?)',(pid,r['id'],r['role'],i))
         s.event(None,'总控','提示词版本',pid)
@@ -232,7 +249,7 @@ def run(s,a):
     if op=='handoff':
         require(ROUTES.get(a.get('route','external'))=='offline-package','仅支持导出本地任务包，云端与本地推理接口均未启用')
         p=dict(c.execute('select * from packets where id=?',(a['packet'],)).fetchone())
-        b=json.loads(p['body']);check_job(s,b)
+        b=json.loads(p['body']);check_job(s,b,p['shot'])
         job='J-'+uuid.uuid4().hex[:10];folder=s.BASE/'任务包'/p['id']/job
         (folder/'references').mkdir(parents=True);(folder/'results').mkdir()
         for n,r in enumerate(b['refs'],1):
@@ -241,7 +258,7 @@ def run(s,a):
             shutil.copyfile(src,folder/r['file'])
         for name,txt in [('导演意图.md',b['intent']+'\n\n'+b['motion']),('中文提示词.txt',b['zh']),('English.txt',b['en']),('操作说明.md','按 manifest.json 的角色顺序使用参考图。原始结果放入 results，回到 Codex 指定任务编号 '+job+' 登记，保留模型原始帧率。')]:
             (folder/name).write_text(txt,encoding='utf8')
-        atomic(folder/'manifest.json',dict(schema=3,job=job,packet=p['id'],shot=p['shot'],segment=p['segment'],plan=p['plan'],**b))
+        atomic(folder/'manifest.json',dict(schema=4,job=job,packet=p['id'],shot=p['shot'],segment=p['segment'],plan=p['plan'],**b))
         rel=folder.relative_to(s.ROOT).as_posix()
         c.execute('insert into jobs values(?,?,?,?,?)',(job,p['id'],'external',rel,s.now()))
         s.event(None,'总控','任务包导出',job)
@@ -254,7 +271,8 @@ def run(s,a):
         info.update(model=a.get('model',b['model']),parameters=a.get('parameters',{}),cost=a.get('cost'),currency=a.get('currency',''),elapsed=a.get('elapsed'))
         family=('SAMPLE-' if b['mode']=='样片' else 'TAKE-')+j['shot']+'-'+j['segment']
         require(not c.execute('select 1 from versions where family=? and sha=?',(family,s.digest(src))).fetchone(),'该片段已收录相同文件')
-        k=s.add(dict(family=family,name=a.get('name',src.stem),kind=b['mode']+'视频',path=str(src),shots=[j['shot']],deps=b['deps'],context=j['id']+' · '+a['job']))
+        deps=list(dict.fromkeys(b['deps']+[r['id'] for r in b['refs']]))
+        k=s.add(dict(family=family,name=a.get('name',src.stem),kind=b['mode']+'视频',path=str(src),shots=[j['shot']],deps=deps,context=j['id']+' · '+a['job']))
         c.execute('insert into takes values(?,?,?)',(k,a['job'],encode(info)))
         return dict(asset=k,**info)
     if op in ('annotation','cut'):

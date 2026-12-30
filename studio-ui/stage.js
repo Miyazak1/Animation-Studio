@@ -14,7 +14,7 @@ function rail(){
 }
 function allViews(){
  const d=$('modal');
- d.innerHTML='<div class="flex"><h2>全部工作区</h2>'+grow+B('','cancel','exit','','关闭')+'</div><p>临时查看不会改变制作阶段。</p>'+B('回到 '+D.phase.name,'tab:workspace','back','navitem on')+'<hr><div class="destinations">'+Object.entries(tabs).filter(([k])=>k!=='board').map(([k,[t,i]])=>B(t,'tab:'+k,i,'navitem')).join('')+'</div>';
+ d.innerHTML='<div class="flex"><h2>全部工作区</h2><small>V4.0</small>'+grow+B('','cancel','exit','','关闭')+'</div><p>临时查看不会改变制作阶段。</p>'+B('回到 '+D.phase.name,'tab:workspace','back','navitem on')+'<hr><div class="destinations">'+Object.entries(tabs).filter(([k])=>k!=='board').map(([k,[t,i]])=>B(t,'tab:'+k,i,'navitem')).join('')+'</div>';
  d.showModal()
 }
 function temporary(){
@@ -25,6 +25,9 @@ function temporary(){
 function stageLinks(){
  const n=shownStage();
  let links=n<=2?['docs']:n===3?['writing','docs']:n<=8?['writing','shots','docs']:n<=11?['shots','visual',...(n>=10?['wall']:[])]:n<=16?['shots','wall','samples',...(n>=14?['production','generate']:[])]:n<=19?['shots','wall','samples']:['production','samples'];
+ if(n>=5&&n<=11)links.push('modeling');
+ if(n>=5&&n<=19)links.push('routes');
+ if((n>=12&&n<=19)&&(currentRoute4('shot',page)||currentRoute4('project'))?.route==='B')links=links.filter(t=>t!=='generate');
  return links.filter(k=>k!==view&&(D.shots.length||!['wall','shots','production'].includes(k))).map(k=>B(tabs[k][0],'tab:'+k,tabs[k][1],'navitem')).join('')
 }
 function collection(){return view==='visual'?items.filter(isImg):items}
@@ -42,6 +45,7 @@ function overview(){
    return '<button type="button" class="'+(!i?'now':'')+'" data-do="visit:'+(n+i)+'" title="'+(i?'临时查看 ':'回到 ')+name+'"><small>'+label+'</small><strong>'+name+'</strong>'+I(i<0?'back':'next')+'</button>'
  }).join('');
  return rail()+paper('<h1>'+E(D.cfg.title)+'　<small>'+E(D.cfg.edition)+'　·　'+E(D.cfg.aspect)+'</small></h1><div class="near">'+near+'</div><h2>'+E(cur[1])+'</h2><p class="note">'+E(cur[2])+'</p>'+B('进入'+tabs[D.phase.home][0],'tab:workspace','next','primary')+
+ (n>=5&&n<=19?'<div class="sroute4">'+(n<=11?B('参考与建模','tab:modeling','cube'):'')+B('制作路线','tab:routes','route')+'</div>':'')+
  (todo.length?'<h2>当前任务</h2>'+todo.map(t=>'<article>'+E(t.name)+'　'+E(t.state)+'<p>'+E(t.issues.join(' · '))+'</p></article>').join(''):'')+
  '<hr><details '+(search?'open':'')+'><summary>完整制作流程</summary>'+D.stages.filter(keytext).map(t=>'<article><strong>'+E(t[0])+'</strong><p>'+E(t[1])+'</p><p class="note">'+E(t[2])+'</p></article>').join('')+'</details><details><summary>全部人工审核节点</summary>'+gates()+'</details>'+(D.tasks.length?'<details><summary>全部制作任务</summary>'+D.tasks.map(t=>'<article>#'+t.num+'　'+E(t.name)+'　'+E(t.state)+'<p>'+E(t.issues.join(' · '))+'</p></article>').join('')+'</details>':''))
 }
@@ -61,6 +65,7 @@ function enter(v){
  from=D.phase.home;search='';compare='';
  view=v==='workspace'?D.phase.home:v;
  if(v!=='board'&&['breakdown','worlds','design','space'].includes(view)){category='';subject=''}
+ if(v==='modeling'||v==='routes'){focusV4({view:v});marks=[]}
  if(v==='workspace'||v==='library'||v==='visual')filter='全部资产';
  if(innerWidth<=800)openTree=false;
  else if(v==='workspace')openTree=true;

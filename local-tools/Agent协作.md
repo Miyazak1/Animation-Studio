@@ -37,6 +37,7 @@
 - studio_selection 返回当前选择、画面版本、相对路径、时间线和记录年龄。关闭制作台后可能是历史记录。
 - studio_shot 传 shot，如 P12-01，读取画面、对白、确切关联。
 - studio_focus 传 view 和按需提供的 shot、subject、ids，可定位 viewer、compare、board 等视图。先打开制作台。回执超时不代表成功。
+- V4.0 的 studio_modeling 可传 subject，studio_trace 传版本 id，studio_routing 可传 shot。只读设计清单、工程元数据、版本关联与有效路线。studio_focus 可定位 modeling 和 routes。登记、建模和路线变更由有项目权限的 Codex 执行，详见 [建模与路线](建模与路线.md)。
 - studio_image 传 id，读取最近五分钟内选中的 PNG 或 JPEG，最大 12 MiB。只在用户明确要求提供原图时调用。MCP 客户端可能将内容发送给其模型，请只连接可信客户端并按需启用工具。
 
 本地服务不监听网络端口，不提供收费提交、密钥读取或导演审核写入。共享的工作台一次显示一个视图，多个客户端请依次操作。

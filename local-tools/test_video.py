@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory(dir=s.ROOT/'local-tools') as tmp:
     assert (s.ROOT/j['folder']/'manifest.json').exists()
     assert len(list((s.ROOT/j['folder']/'references').iterdir()))==1
     clip=s.ROOT/j['folder']/'results/test.mp4'
-    subprocess.run([sys.argv[1],'-v','error','-f','lavfi','-i','testsrc2=size=320x180:rate=25:duration=1','-c:v','libx264',str(clip)],check=True)
+    shutil.copy(src/'studio-ui/smoke.mp4',clip)
     take=run('take',job=j['job'],path=str(clip));key=take['asset']
     assert take['frames']==take['fps']==25 and take['duration']==1
     deny('take',job=j['job'],path=str(clip))

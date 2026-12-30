@@ -1,4 +1,4 @@
 interface:
-  display_name: "动画制作总控 V3.5"
-  short_description: "在多 Agent 分屏与沉浸模式中管理动画资产、视频生成、批注返工和导演审核"
-  default_prompt: "请用 $animation-production-control 检查项目与样片审核进度，列出可继续的工作。"
+  display_name: "动画制作总控 V4.0"
+  short_description: "管理建模前参考、二维与三维版本、Blender 回图、制作路线和导演审核"
+  default_prompt: "请用 $animation-production-control 核对当前阶段、二维设计与 Blender 工程关联、制作路线和导演审核，列出可继续的工作。"

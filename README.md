@@ -1,10 +1,20 @@
 # Animation Studio
 
-面向动画导演的 Windows 制作工作台。用 Codex 或其他 Agent 整理脚本与资产，在工作台里比较版本、观看样片、记录审核意见。V3.5 按 22 个制作阶段切换工作区，导演保留最终审核权。
+面向动画导演的 Windows 制作工作台。主要在 Codex 里用自然语言推进制作，也可与其他 Agent 协作。工作台按 22 个制作阶段切换视图，供导演对照版本、观看样片、决定采用或退回。
+
+## V4.0 的建模与路线
+
+1. **建模前先核对设计清单。** 按场景、人物、生物、服装和道具列出必需参考图。例如，场景要交代空间平面和尺度，人物要交代三视图和比例。
+2. **由导演逐版审核，决定是否采用。** 可先用空间草模试机位。必需参考图通过后再做设计灰模，灰模通过后再做生产模型。在工作台可从参考图查关联模型与镜头，也可从渲染回图追溯模型和原始参考版本。
+3. **按项目、场景或镜头选路线。** A 用灰模回图辅助 AI 生成，B 用生产模型在本机渲染，C 分层合成三维渲染与 AI 生成内容。也可保留纯 AI 流程。选定路线后，先关联样片，等导演正式通过再投产。
+
+检查 Blender 工程与本机渲染需另装 Blender 5.3。若安装在自定义目录，请将环境变量 `BLENDER_EXE` 设为本机 `blender.exe` 的绝对路径。纯 AI 流程无需安装 Blender。详见[建模与路线](local-tools/建模与路线.md)。
 
 ## Windows 安装包
 
-在 [GitHub Releases](https://github.com/Miyazak1/Animation-Studio/releases/latest) 下载 Windows x64 的 .exe 安装包，按向导安装。内置 Python 和 Pillow，需系统提供 .NET Framework 4.8 和 WebView2 Runtime。详见[安装说明](packaging/release.md)。
+[下载 Animation Studio 4.0.0 · Windows x64](https://github.com/Miyazak1/Animation-Studio/releases/download/v4.0.0/Animation-Studio-4.0.0-win-x64.exe) · [版本说明和校验文件](https://github.com/Miyazak1/Animation-Studio/releases/tag/v4.0.0)
+
+安装包内置 Python 和 Pillow，需系统提供 .NET Framework 4.8 和 WebView2 Runtime。更新前请关闭工作台并备份项目。安装包未签名，Windows 可能提示未知发布者。详见[安装说明](packaging/release.md)。
 
 ## 从源码启动
 
@@ -35,6 +45,8 @@ pwsh -NoProfile -File ./setup.ps1
 安装后可在示例副本中运行以下检查。云端测试使用模拟服务。
 
 ```powershell
+.\.venv\Scripts\python.exe local-tools/test_spatial.py
+.\.venv\Scripts\python.exe local-tools/test_routes.py
 .\.venv\Scripts\python.exe local-tools/test_stage.py
 .\.venv\Scripts\python.exe local-tools/test_agent_mcp.py
 .\.venv\Scripts\python.exe local-tools/test_cloud.py

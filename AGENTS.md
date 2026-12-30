@@ -1,10 +1,12 @@
 # 动画制作工作区
 
-V3.5 采用 22 阶段，支持手动导出和经用户明确确认的云端视频任务，保留未启用的本地推理接口。按 local-tools/视频与联动.md 操作。密钥只在工作台填写，禁止通过对话收集。桌面程序需要在普通用户环境运行，请不要在受限沙箱内启动 WebView2。
+参考设计、Blender、二维三维追溯与路线，先读 animation-production-control/references/spatial.md 和 local-tools/建模与路线.md。用 modeling、trace、routing 查实际版本。正常操作由 Codex 发起，桌面核对与审核。试验不改主阶段，不代导演采用。
+
+V4.0 采用 22 阶段，支持手动导出和经用户明确确认的云端视频任务，保留未启用的本地推理接口。按 local-tools/视频与联动.md 操作。密钥只在工作台填写，禁止通过对话收集。桌面程序需要在普通用户环境运行，请不要在受限沙箱内启动 WebView2。
 
 其他 Agent 接入先读 local-tools/Agent协作.md。项目内 animation-production-control/SKILL.md 可作为普通 Markdown 读取。MCP 工具用于查阅与定位，正式决定仍归导演。
 
-用户要求与 Codex 或其他 Agent 并排、全屏审阅或恢复窗口时，使用 local-tools/操作.md 的 V3.5 窗口命令，核对布局回执。
+用户要求与 Codex 或其他 Agent 并排、全屏审阅或恢复窗口时，使用 local-tools/操作.md 的 V4.0 窗口命令，核对布局回执。
 
 用户要求打开、调出、收起或返回制作台功能时，按 animation-production-control/SKILL.md 和 local-tools/操作.md 使用 focus 并核实回执。资产线索先查 breakdown，联看用 board，局部返工查 pins 与 production.notes。主任务开工跟随阶段，临时浏览不改进度。
 

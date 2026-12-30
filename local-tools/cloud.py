@@ -91,7 +91,7 @@ def request(c,method,url,body=None,dest=None):
 def path(c,count=0):
     return {'kling':'/v1/videos/'+('image2video' if count else 'text2video'),'ark':'/contents/generations/tasks','custom':'/tasks'}[c['provider']]
 def inputs(s,c,p):
-    b=json.loads(p['body']);prod.check_job(s,b)
+    b=json.loads(p['body']);prod.check_job(s,b,p['shot'])
     need(not b['model'] or b['model']==c['model'],'方案模型与配置不同，请新建修订或切换配置')
     params=b['params']
     need(isinstance(params,dict) and set(params)<=set(('seconds','quality','ratio','language')),'云端参数限 seconds、quality、ratio、language，请调整方案')

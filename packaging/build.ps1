@@ -1,3 +1,4 @@
+param([switch]$FromIndex)
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot)
 New-Item -Type Directory -Force dist | Out-Null
@@ -17,7 +18,12 @@ if (!(Test-Path "dist/$wheel")) {
 }
 Get-PackageFile $url "dist/$wheel" 390EDE346628CCC626E5730107CDE16C42D3836B89662A115A921F28440E6A3B
 $dir="dist/stage-$([guid]::NewGuid())"
-git archive --format=zip --output=dist/files.zip HEAD -- studio-ui local-tools examples animation-production-control AGENTS.md CLAUDE.md GEMINI.md LICENSE README.md
+$source='HEAD'
+if ($FromIndex) {
+    $source=git write-tree
+    if ($LASTEXITCODE) {throw 'Could not get the staged tree'}
+}
+git archive --format=zip --output=dist/files.zip $source -- studio-ui local-tools examples animation-production-control AGENTS.md CLAUDE.md GEMINI.md LICENSE README.md
 if ($LASTEXITCODE) {throw 'Git archive failed'}
 Expand-Archive dist/files.zip $dir
 Copy-Item Studio3.exe "$dir/AnimationStudio.exe"
@@ -33,5 +39,5 @@ Expand-Archive dist/python.zip $rt
 Copy-Item packaging/initialize.py "$dir/examples"
 & ./dist/inno/tools/ISCC.exe /Qp "/DSourceDir=$((Resolve-Path $dir).Path)" ./packaging/studio.iss
 if ($LASTEXITCODE) {throw 'Installer build failed'}
-$file='Animation-Studio-3.5.0-win-x64.exe'
+$file='Animation-Studio-4.0.0-win-x64.exe'
 "$((Get-FileHash dist/$file).Hash.ToLower())  $file" | Set-Content dist/SHA256SUMS.txt -Encoding ascii

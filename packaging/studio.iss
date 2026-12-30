@@ -1,7 +1,7 @@
 [Setup]
 AppId=AnimationStudio.Miyazak1
 AppName=Animation Studio
-AppVersion=3.5.0
+AppVersion=4.0.0
 AppPublisher=Miyazak1
 AppPublisherURL=https://github.com/Miyazak1/Animation-Studio
 DefaultDirName={localappdata}\Programs\Animation Studio
@@ -9,7 +9,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 MinVersion=10.0
 OutputDir=..\dist
-OutputBaseFilename=Animation-Studio-3.5.0-win-x64
+OutputBaseFilename=Animation-Studio-4.0.0-win-x64
 SetupIconFile=..\studio-ui\Animation-Studio.ico
 UninstallDisplayIcon={app}\AnimationStudio.exe
 Compression=lzma2

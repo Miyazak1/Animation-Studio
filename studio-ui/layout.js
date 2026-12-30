@@ -28,12 +28,17 @@ function chooseLayout(cmd,ratio){
  requestLayout(cmd,ratio,'',false,k,key)
 }
 async function copyContext(){
- const keys=[...new Set([...marks,...(['viewer','compare','board','review','library','visual'].includes(view)?[active]:[]),...(view==='compare'?[compare]:[])])];
- const context={project:D.cfg.title,stage:D.phase.name,view,shot:['shots','wall','production','acting','prompts','generate'].includes(view)?page:'',subject:['breakdown','worlds','design','space'].includes(view)?subject:'',document:view==='docs'?D.docs[doc]:'',compare:view==='compare'?[compare,active]:[],seconds:isVid(get())?videoSec:undefined,materials:keys.map(k=>get(k)).filter(Boolean).map(r=>({id:r.id,name:r.name,state:r.state,path:r.path,shots:r.shots}))};
+ const keys=[...new Set([...marks,...(['viewer','compare','board','review','library','visual','modeling','routes'].includes(view)?[active]:[]),...(view==='compare'?[compare]:[])])];
+ const context={project:D.cfg.title,stage:D.phase.name,view,shot:view==='routes'&&routeScope==='shot'?routeKey:['shots','wall','production','acting','prompts','generate'].includes(view)?page:'',subject:['breakdown','worlds','design','space','modeling','routes'].includes(view)?subject:'',route:view==='routes'?currentRoute4()?.route||'':'',document:view==='docs'?D.docs[doc]:'',compare:view==='compare'?[compare,active]:[],seconds:isVid(get())?videoSec:undefined,materials:keys.map(k=>get(k)).filter(Boolean).map(r=>({id:r.id,name:r.name,state:r.state,path:r.path,shots:r.shots}))};
  await ask('clipboard',{text:JSON.stringify(context,null,2)});toast('已复制项目上下文与相对路径，不含文件')
 }
 function showMonitor(){
  if(['viewer','compare','board'].includes(view))return true;
+ if(view==='modeling'||view==='routes'){
+   const pic=preview4(get());
+   if(!pic)return false;
+   openAsset(pic.id);return true
+ }
  const row=[...marks].reverse().map(k=>get(k)).find(media)||
  (['library','visual','review'].includes(view)&&media(get())?get():null)||
  (['shots','production','wall','prompts'].includes(view)?shotItems(page).find(media):null)||
@@ -63,7 +68,7 @@ function layoutChanged(x){
  document.body.classList.remove('idle');
  if(full)later('idle',()=>document.body.classList.add('idle'),2800);
  if(D){
- if(openMonitor&&paired&&!x.message&&!['writing','docs','settings','generate'].includes(view))showMonitor();
+ if(openMonitor&&paired&&!x.message&&!['writing','docs','settings','generate','modeling','routes'].includes(view))showMonitor();
  if(changed)topbar();
  status();requestAnimationFrame(paintPins)
  }

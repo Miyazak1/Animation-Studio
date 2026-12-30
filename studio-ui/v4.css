@@ -1,0 +1,91 @@
+/* Keep navigation clear of vertical rails, including at rest on long lists. */
+:is(.tree,.scroll,.info)::-webkit-scrollbar-thumb{background:transparent}
+:is(.tree,.scroll,.info):hover::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+:is(.tree,.scroll,.info)::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink) 32%,transparent)}
+/* Reference and model review: the frame leads, with its own version identity. */
+.studio4{max-width:1350px;margin:0 auto;padding:0 clamp(0px,1vw,22px) 44px;line-height:1.7;overflow-wrap:anywhere;container-type:inline-size}
+.studio4 h1{font-size:22px;font-weight:570;line-height:1.35}
+.studio4 h3{font-size:15px;font-weight:550;margin:24px 0 12px}
+.studio4 :is(summary,small){font-size:13px}
+.studio4 .note{color:var(--dim);line-height:1.75}
+.studio4 summary{padding:10px 0}
+.studio4 summary small{margin-left:12px}
+.studio4 summary:hover small{color:inherit}
+.todo4{font-size:13px;padding-top:6px}
+.plan4{max-width:770px}
+.plan4[open]{padding-bottom:12px}
+.check4,.route4,.trail4,.shotsList4,.sample4,.caption4,.identifier4,.sroute4{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.check4{padding:5px 0}
+.check4 button{padding:3px 6px;font-size:13px}
+.check4 svg{width:16px;color:var(--dim)}
+.check4.done4>svg:first-child{color:#72b997}
+.initial4{margin:16px 0;padding:20px 0}
+.initial4 p{font-size:16px;margin-bottom:7px}
+.pair4{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(265px,1fr);gap:clamp(20px,2.5vw,44px);margin:10px 0 8px}
+.pair4>section{min-width:0}
+.hero4,.holder4{display:grid;place-items:center;width:100%;padding:0;background:#080808;position:relative;overflow:hidden;border-radius:7px}
+.hero4 img,.hero4 video{width:100%;height:auto;max-height:56vh;object-fit:contain}
+.hero4>svg{position:absolute;right:12px;bottom:12px;color:white;background:#080808ad;border-radius:6px;width:32px;height:32px;padding:7px}
+.hero4:hover>svg{background:#080808eb}
+.holder4{background:var(--side);min-height:210px;align-content:center;gap:10px;white-space:normal;text-align:center}
+.holder4 svg{width:38px;height:38px;color:var(--dim)}
+.holder4 small{padding:0 12px}
+.caption4{font-size:13px;padding-top:8px;gap:4px;color:var(--dim)}
+.caption4 button{padding:5px;max-width:100%}
+.caption4 .clip{white-space:normal;word-break:break-all}
+.pairs4[open]{width:100%}
+.pairs4 summary{padding:4px}
+.pairs4 button{display:flex;white-space:normal;text-align:left}
+.meta4 h1{margin:5px 0 0}
+.identifier4{padding:5px 0 13px}
+.identifier4 small{font-family:Consolas,"Microsoft YaHei UI",monospace;user-select:text}
+.meta4 .flex+details{margin-top:6px}
+.meta4 details p{margin:4px 0 11px;font-size:13px;user-select:text}
+.issues4{margin:12px 0 2px;font-size:13px;overflow-wrap:anywhere}
+.issues4 p{padding-top:3px}
+.review4{font-size:13px;overflow-wrap:anywhere}
+.shots4 div{padding:5px 0}
+.shots4 div strong{font-weight:500}
+.shots4 div p{margin:0}
+.shotsList4{gap:5px}
+.shotsList4 button{padding:4px 7px}
+.relations4,.others4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));column-gap:28px}
+.version4{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:13px;align-items:center;width:100%;text-align:left;padding:8px 7px;white-space:normal;overflow-wrap:anywhere}
+.mini4{display:grid;place-items:center;overflow:hidden;aspect-ratio:1.8;border-radius:5px;background:#0c0c0c;color:#ccc}
+.mini4 img,.mini4 video{width:100%;height:100%;object-fit:contain}
+.version4 strong,.routeItem4 strong,.option4 strong{font-weight:500}
+.version4 strong,.version4 small{display:block}
+.version4 small{font-size:12px;line-height:1.55}
+.version4 .badge{white-space:nowrap;font-size:12px}
+.current4{background:var(--p)}
+.routes4{max-width:900px}
+.trail4{font-size:13px;color:var(--dim);gap:5px}
+.trail4 button{padding:4px;white-space:normal}
+.trail4 svg{width:14px}
+.route4{padding:11px 0 16px}
+.route4 h1{margin-bottom:4px}
+.routes4>p{margin:5px 0}
+.routeActions4,.sroute4{margin:12px 0}
+.routeItem4,.option4{display:grid;width:100%;text-align:left;white-space:normal;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr) 16px;gap:14px;padding:12px 7px}
+.routeItem4 svg{color:var(--dim);width:16px}
+.option4{grid-template-columns:minmax(120px,.92fr) minmax(0,3fr);align-items:start}
+.option4 span{color:var(--dim)}
+.history4{padding:8px 0}
+.sample4{padding:16px 0}
+.sample4 .mini4{width:155px;padding:0}
+.sample4 h3{margin:0}
+@container (max-width:720px){
+ .pair4{grid-template-columns:1fr;gap:10px}
+ .pair4 .hero4 img{max-height:44vh}
+ .meta4 h1{font-size:19px}
+ .meta4 .flex{gap:6px}
+ .version4{grid-template-columns:63px minmax(0,1fr) auto;gap:8px;padding:6px 0}
+ .routeItem4{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+ .routeItem4 svg{display:none}
+ .routeItem4 small{grid-column:1 / -1}
+}
+@container (max-width:420px){
+ .version4{grid-template-columns:65px minmax(0,1fr)}
+ .version4 .badge{grid-column:2;margin:0}
+ .option4{grid-template-columns:minmax(0,1fr);gap:2px}
+}
