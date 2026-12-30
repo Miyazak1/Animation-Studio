@@ -8,7 +8,7 @@ with tempfile.TemporaryDirectory() as td:
     for d in ('studio-ui','studio-host/bin','animation-production-control'):
         shutil.copytree(root/d,work/d)
     for d in ('制作总控','local-tools','剧情试镜'):(work/d).mkdir()
-    for f in ('studio.py','production.py','video_adapter.py','cloud.py','cloud_jobs.py','spatial.py','routes.py'):shutil.copy(root/'local-tools'/f,work/'local-tools')
+    for f in ('studio.py','production.py','video_adapter.py','cloud.py','cloud_jobs.py','spatial.py','routes.py','editing.py'):shutil.copy(root/'local-tools'/f,work/'local-tools')
     cfg=json.loads((root/'制作总控/project.json').read_text(encoding='utf-8'))
     cfg.update(novel='none',script='fixture.txt',master='fixture.jpg')
     (work/'制作总控/project.json').write_text(json.dumps(cfg),encoding='utf-8')

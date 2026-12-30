@@ -3,7 +3,7 @@ import csv, datetime as dt, hashlib, json, os, re, sqlite3, sys, uuid, shutil
 from pathlib import Path
 from contextlib import closing
 import production as prod
-import cloud,cloud_jobs,spatial,routes
+import cloud,cloud_jobs,spatial,routes,editing
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "制作总控"
@@ -232,10 +232,6 @@ def task_issues(t):
 def run(a):
     global c,shots,pages
     op=a["op"]
-    if op=='selection':
-        s=json.loads((BASE/'selection.json').read_text(encoding='utf-8-sig'))
-        s['age_seconds']=int(dt.datetime.now().timestamp()-(BASE/'selection.json').stat().st_mtime)
-        return s
     if op=='init':require(not DB.exists(),'数据库已存在')
     else:require(DB.is_file(),'缺少项目库')
     if op=='backup':return backup()
@@ -248,21 +244,24 @@ def run(a):
         if op=='init':c.executescript(schema)
         s=sys.modules[__name__]
         version=c.execute('pragma user_version').fetchone()[0]
-        require(version<=4,'项目库版本较新，请使用匹配的工作台')
+        require(version<=5,'项目库版本较新，请使用匹配的工作台')
         require(version>=3 or op in ('init','migrate'),'请先备份并执行 migrate')
-        c.execute('begin immediate' if version<4 or op in ('quote','generate','reconcile','designplan','designadd','designbind','setroute','bindscene','routesample') or op in ('init','add','review','precheck','link','plan','task','migrate','packet','handoff','take','annotation','cut','movie','pin','setstage','scanadd') else 'begin')
+        c.execute('begin immediate' if version<5 or op in editing.writes or op in ('quote','generate','reconcile','designplan','designadd','designbind','setroute','bindscene','routesample') or op in ('init','add','review','precheck','link','plan','task','migrate','packet','handoff','take','annotation','cut','movie','pin','setstage','scanadd') else 'begin')
         if op=='init':init()
         if op in ('init','migrate'):prod.migrate(sys.modules[__name__])
         if version<4:
             spatial.migrate(s)
             routes.migrate(s)
             c.execute('create table if not exists task_shots(num integer references tasks,shot text,primary key(num,shot))')
-            c.execute('pragma user_version=4')
+        if version<5:
+            editing.migrate(s)
+            c.execute('pragma user_version=5')
         seq=c.execute('select coalesce(max(seq),0) from events').fetchone()[0]
         if op in ('snapshot','init','desktop'):
             result={'phase':prod.workspace(sys.modules[__name__]),'seq':seq,'items':snapshot(),'project':cfg['id'],'tasks':queue(dict(op='tasks'))}
-            if op=='desktop':result.update(prod.desktop(s),v4=dict(spatial.graph(s),routes=routes.desktop(s)))
-        elif op=='migrate':result={'version':4,'shots':len(shots)}
+            if op=='desktop':result.update(prod.desktop(s),edit=editing.status(s),v4=dict(spatial.graph(s),routes=routes.desktop(s)))
+        elif op=='migrate':result={'version':5,'shots':len(shots)}
+        elif op in editing.ops:result=editing.run(s,a)
         elif op in spatial.ops:result=spatial.run(s,a)
         elif op in routes.ops:result=routes.run(s,a)
         elif op in cloud.ops:result=cloud_jobs.run(sys.modules[__name__],a)

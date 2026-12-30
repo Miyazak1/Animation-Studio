@@ -34,11 +34,11 @@
 
 **支持本地 stdio MCP 的客户端**　在「窗口模式 → 与其他 Agent 共享上下文 → 复制 MCP 配置」获取适用于本机的 JSON，也可查看初始化时生成的 local-tools/animation-studio.mcp.json。将 animation_studio 条目合并到目标客户端的 MCP 设置，保留已有服务。若用表单，command 填解释器绝对路径，args 逐项录入。配置使用本机现有 Python 路径，迁移后按实际安装位置调整。未自动修改第三方客户端配置，未授权外部账户。先在目标客户端请求“读取制作台当前选择并告诉我版本号”，确认它实际调用了 studio_selection。
 
-- studio_selection 返回当前选择、画面版本、相对路径、时间线和记录年龄。关闭制作台后可能是历史记录。
+- studio_selection 返回当前选择、画面版本、相对路径、时间线和记录年龄。同时提供 fresh、explicitCurrent 与 edit 摘要。关闭制作台后只把现场选择看作历史记录。跨页面的修改锁定独立保留。
 - studio_shot 传 shot，如 P12-01，读取画面、对白、确切关联。
 - studio_focus 传 view 和按需提供的 shot、subject、ids，可定位 viewer、compare、board 等视图。先打开制作台。回执超时不代表成功。
-- V4.0 的 studio_modeling 可传 subject，studio_trace 传版本 id，studio_routing 可传 shot。只读设计清单、工程元数据、版本关联与有效路线。studio_focus 可定位 modeling 和 routes。登记、建模和路线变更由有项目权限的 Codex 执行，详见 [建模与路线](建模与路线.md)。
-- studio_image 传 id，读取最近五分钟内选中的 PNG 或 JPEG，最大 12 MiB。只在用户明确要求提供原图时调用。MCP 客户端可能将内容发送给其模型，请只连接可信客户端并按需启用工具。
+- V4.1 的 studio_modeling 可传 subject，studio_trace 传版本 id，studio_routing 可传 shot。只读设计清单、工程元数据、版本关联与有效路线。studio_focus 可定位 modeling 和 routes。登记、建模和路线变更由有项目权限的 Codex 执行，详见 [建模与路线](建模与路线.md)。
+- studio_image 传 id，读取仍在运行的工作台最近五分钟内主动选择或正在对比的 PNG 或 JPEG，最大 12 MiB。只在用户明确要求提供原图时调用。MCP 客户端可能将内容发送给其模型，请只连接可信客户端并按需启用工具。
 
 本地服务不监听网络端口，不提供收费提交、密钥读取或导演审核写入。共享的工作台一次显示一个视图，多个客户端请依次操作。
 

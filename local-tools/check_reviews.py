@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory(dir=s.ROOT/'local-tools') as folder:
     (s.ROOT/'shots.csv').write_text('镜号\nP01-01\n',encoding='utf8')
     (s.ROOT/'fixture.txt').write_text('fixture')
     con=sqlite3.connect(s.DB);con.executescript(s.schema);con.close()
-    assert go('migrate')['version']==4
+    assert go('migrate')['version']==5
     a=new('CHAR')
     stale=show(a)
     go('precheck',id=a,rev=1,note='技术检查通过')

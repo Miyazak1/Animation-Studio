@@ -8,7 +8,7 @@ with tempfile.TemporaryDirectory() as td:
     for d in ('studio-ui','studio-host/bin','animation-production-control'):
         shutil.copytree(root/d,work/d)
     for d in ('制作总控','local-tools','剧情试镜'):(work/d).mkdir()
-    for f in ('studio.py','production.py','video_adapter.py','cloud.py','cloud_jobs.py','spatial.py','routes.py'):shutil.copy(root/'local-tools'/f,work/'local-tools')
+    for f in ('studio.py','production.py','video_adapter.py','cloud.py','cloud_jobs.py','spatial.py','routes.py','editing.py'):shutil.copy(root/'local-tools'/f,work/'local-tools')
     cfg=json.loads((root/'制作总控/project.json').read_text(encoding='utf-8'))
     cfg.update(novel='none',script='fixture.txt',master='fixture.jpg')
     (work/'制作总控/project.json').write_text(json.dumps(cfg),encoding='utf-8')
@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as td:
 
     cs=cs.replace('if(op=="selection"){', 'if(op=="selection"){if(a.ContainsKey("probe")){a["studio"]=Bounds.ToString();var b=VisibleRect(probeHandle);a["peer"]=new int[]{b.L,b.T,b.R,b.B};a["show"]=CapturePlace(probeHandle).show;File.AppendAllText("probe.log",json.Serialize(a)+Environment.NewLine);return;}')
     cs=cs.replace(' public Studio(){',' IntPtr probeHandle; public Studio(){probeHandle=FindPartner();if(probeHandle==IntPtr.Zero)throw new Exception("Codex not found");')
-    if fixture:cs=cs.replace('else MessageBox.Show(e.Message,"Animation Studio 4.0");','else File.AppendAllText("probe.log",e.ToString());')
+    if fixture:cs=cs.replace('else MessageBox.Show(e.Message,"Animation Studio 4.1");','else File.AppendAllText("probe.log",e.ToString());')
     if fixture:cs=cs.replace('probeHandle=FindPartner();','probeHandle=FindPartner("workbuddy");')
     cs=cs.replace('Shown+=','FormClosing+=(o,e)=>{EndFull();EndPair();};Shown+=')
     (work/'studio-host/Studio.cs').write_text(cs,encoding='utf8')

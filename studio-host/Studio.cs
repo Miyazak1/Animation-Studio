@@ -13,7 +13,7 @@ using System.Collections.Generic;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Obj=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyFileVersion("4.0.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("4.1.0.0")]
 [assembly:System.Reflection.AssemblyProduct("Animation Studio")]
 partial class Studio : Form {
  [DllImport("user32.dll")]static extern bool ReleaseCapture();
@@ -26,7 +26,7 @@ partial class Studio : Form {
  static bool test;
  static string profile=Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"AnimationStudio","V3");
  static string control="制作总控",url="https://studio.local/index.html";
- static string check=Path.Combine(control,"V40检查.txt");
+ static string check=Path.Combine(control,"V41检查.txt");
  static string stamp(string name){return File.GetLastWriteTimeUtc(Path.Combine(control,name)).Ticks.ToString();}
  string last="",focus="",token=Guid.NewGuid().ToString("N");
  WebView2 web=new WebView2();
@@ -35,7 +35,7 @@ partial class Studio : Form {
  System.Windows.Forms.Timer timer=new System.Windows.Forms.Timer{Interval=850};
  static void Fail(Exception e){
  if(test){File.WriteAllText(check,e.ToString());Environment.Exit(1);}
- else MessageBox.Show(e.Message,"Animation Studio 4.0");}
+ else MessageBox.Show(e.Message,"Animation Studio 4.1");}
  [STAThread] static void Main(string[] args){
  Directory.SetCurrentDirectory(home);
  test=args.Contains("--check");
@@ -48,7 +48,7 @@ partial class Studio : Form {
  try{Application.EnableVisualStyles();Application.Run(new Studio());}catch(Exception e){Fail(e);}
  }}
  public Studio(){
- Text="Animation Studio 4.0";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+ Text="Animation Studio 4.1";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  FormBorderStyle=FormBorderStyle.None; BackColor=Color.FromArgb(16,16,16);
  StartPosition=FormStartPosition.CenterScreen;MinimumSize=new Size(510,430);
  var area=Screen.PrimaryScreen.WorkingArea;
@@ -110,7 +110,17 @@ partial class Studio : Form {
  if(cmd=="drag"||cmd.StartsWith("edge")){
  if(paired||immersive)return;int code=cmd=="drag"?2:int.Parse(cmd.Substring(4));if(code==2||code>=10&&code<=17){ReleaseCapture();SendMessage(Handle,0xA1,new IntPtr(code),IntPtr.Zero);}}
  return;}
- if(op=="selection"){if(!test){Save(a);view.PostWebMessageAsJson("{\"type\":\"synced\"}");}return;}
+ if(op=="selection"){
+ if(test)return;
+ object requestId;
+ a.TryGetValue("requestId",out requestId);
+ string error="";
+ try{Save(a);}
+ catch(IOException){error="选择记录写入失败，请重试";}
+ catch(UnauthorizedAccessException){error="无法写入项目的选择记录，请检查权限";}
+ catch(Exception){error="未能保存选择，请刷新后重试";}
+ view.PostWebMessageAsJson(json.Serialize(new{type="synced",requestId=requestId,ok=error.Length==0,error=error}));
+ return;}
  if(op=="ack"){
  if(!test)File.WriteAllText(Path.Combine(control,"focus-ack.json"),json.Serialize(a));return;}
  q=Convert.ToInt32(a["q"]);
@@ -125,7 +135,7 @@ partial class Studio : Form {
  }
  view.PostWebMessageAsJson(json.Serialize(new{q=q,result=new{ok=true,data=data}}));return;
  }
- if(!new[]{"provider","saveprovider","forgetprovider","testprovider","quote","generate","pollvideo","cancelvideo","reconcile","cloudjobs","packet","handoff","desktop","review","pin","annotation","document","cut","newfiles","scanadd","openblend"}.Contains(op))throw new Exception("操作不可用");
+ if(!new[]{"provider","saveprovider","forgetprovider","testprovider","quote","generate","pollvideo","cancelvideo","reconcile","cloudjobs","packet","handoff","desktop","review","pin","annotation","document","cut","newfiles","scanadd","openblend","editlock","editunlock","editack"}.Contains(op))throw new Exception("操作不可用");
  if(op=="review")a["source"]="导演·桌面";
  if(test&&op!="provider"&&op!="desktop"&&op!="document"&&op!="newfiles")throw new Exception("只读检查");
  var req=json.Serialize(a);var result=await Task.Run(()=>Call(req));
@@ -142,7 +152,7 @@ partial class Studio : Form {
  var msg=await view.ExecuteScriptAsync("window.testInfo()");
  log.Add(name+" "+msg);
  if(name=="modeling"||name=="routes"||name=="partners"||name=="collab"||name=="settings"||name=="generate"||name=="board"||name=="workspace"||name=="writing"||name=="overview"||name=="library"||name=="viewer"||name=="compare"||name=="production"||name=="dialog"){
- using(var stream=File.Create(Path.Combine(control,"V40-"+name+".png")))await view.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);}
+ using(var stream=File.Create(Path.Combine(control,"V41-"+name+".png")))await view.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);}
  }
  Size=new Size(530,660);
  await view.ExecuteScriptAsync("window.preview('viewer')");await Task.Delay(520);

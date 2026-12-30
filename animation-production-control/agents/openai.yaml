@@ -1,4 +1,4 @@
 interface:
-  display_name: "动画制作总控 V4.0"
-  short_description: "管理建模前参考、二维与三维版本、Blender 回图、制作路线和导演审核"
-  default_prompt: "请用 $animation-production-control 核对当前阶段、二维设计与 Blender 工程关联、制作路线和导演审核，列出可继续的工作。"
+  display_name: "动画制作总控 V4.1"
+  short_description: "在 Codex 中锁定改图、返回 A/B 对比，管理二维三维资产、制作路线和导演审核"
+  default_prompt: "请用 $animation-production-control 读取制作台当前选择和锁定状态，核对阶段、资产与导演审核，说明可以继续的工作。"

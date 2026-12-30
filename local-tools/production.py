@@ -52,7 +52,8 @@ def data(s):
                 cuts=[dict(r,parts=json.loads(r['parts'])) for r in rows(c,'select * from cuts order by num desc')])
 def sources(s):
     files=[s.cfg['novel'],s.cfg['script'],'制作总控/进度.md','animation-production-control/references/stages.md','animation-production-control/references/review.md','animation-production-control/references/video.md','animation-production-control/SKILL.md']
-    files+=['animation-production-control/references/spatial.md','local-tools/建模与路线.md']
+    files+=['animation-production-control/references/spatial.md','local-tools/建模与路线.md',
+            'animation-production-control/references/edits.md','local-tools/选图与修改.md']
     files+=sorted(p.name for p in s.ROOT.iterdir() if p.suffix.lower() in {'.docx','.doc','.pdf','.md','.txt'} and p.name not in files)
     return [s.ROOT/p for p in files if (s.ROOT/p).is_file()]
 def chart(s):

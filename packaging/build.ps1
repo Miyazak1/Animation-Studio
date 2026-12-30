@@ -39,5 +39,5 @@ Expand-Archive dist/python.zip $rt
 Copy-Item packaging/initialize.py "$dir/examples"
 & ./dist/inno/tools/ISCC.exe /Qp "/DSourceDir=$((Resolve-Path $dir).Path)" ./packaging/studio.iss
 if ($LASTEXITCODE) {throw 'Installer build failed'}
-$file='Animation-Studio-4.0.0-win-x64.exe'
+$file='Animation-Studio-4.1.0-win-x64.exe'
 "$((Get-FileHash dist/$file).Hash.ToLower())  $file" | Set-Content dist/SHA256SUMS.txt -Encoding ascii

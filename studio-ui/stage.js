@@ -14,7 +14,7 @@ function rail(){
 }
 function allViews(){
  const d=$('modal');
- d.innerHTML='<div class="flex"><h2>全部工作区</h2><small>V4.0</small>'+grow+B('','cancel','exit','','关闭')+'</div><p>临时查看不会改变制作阶段。</p>'+B('回到 '+D.phase.name,'tab:workspace','back','navitem on')+'<hr><div class="destinations">'+Object.entries(tabs).filter(([k])=>k!=='board').map(([k,[t,i]])=>B(t,'tab:'+k,i,'navitem')).join('')+'</div>';
+ d.innerHTML='<div class="flex"><h2>全部工作区</h2><small>V4.1</small>'+grow+B('','cancel','exit','','关闭')+'</div><p>临时查看不会改变制作阶段。</p>'+B('回到 '+D.phase.name,'tab:workspace','back','navitem on')+'<hr><div class="destinations">'+Object.entries(tabs).filter(([k])=>k!=='board').map(([k,[t,i]])=>B(t,'tab:'+k,i,'navitem')).join('')+'</div>';
  d.showModal()
 }
 function temporary(){

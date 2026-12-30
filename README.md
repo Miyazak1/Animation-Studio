@@ -2,7 +2,11 @@
 
 面向动画导演的 Windows 制作工作台。主要在 Codex 里用自然语言推进制作，也可与其他 Agent 协作。工作台按 22 个制作阶段切换视图，供导演对照版本、观看样片、决定采用或退回。
 
-## V4.0 的建模与路线
+## V4.1 选图与修改
+
+在工作台选中一张图片后，底栏给出保存回执。支持「锁定修改」，浏览其他内容不会切换本次目标。多选可指定主图和参考图。在同项目的 Codex 中描述修改要求，登记完成后工作台自动打开 A 原图与 B 新版。原图和导演审核记录均保留。详见[选图与修改](local-tools/选图与修改.md)。
+
+## 建模与路线
 
 1. **建模前先核对设计清单。** 按场景、人物、生物、服装和道具列出必需参考图。例如，场景要交代空间平面和尺度，人物要交代三视图和比例。
 2. **由导演逐版审核，决定是否采用。** 可先用空间草模试机位。必需参考图通过后再做设计灰模，灰模通过后再做生产模型。在工作台可从参考图查关联模型与镜头，也可从渲染回图追溯模型和原始参考版本。
@@ -12,7 +16,7 @@
 
 ## Windows 安装包
 
-[下载 Animation Studio 4.0.0 · Windows x64](https://github.com/Miyazak1/Animation-Studio/releases/download/v4.0.0/Animation-Studio-4.0.0-win-x64.exe) · [版本说明和校验文件](https://github.com/Miyazak1/Animation-Studio/releases/tag/v4.0.0)
+[下载 Animation Studio 4.1.0 · Windows x64](https://github.com/Miyazak1/Animation-Studio/releases/download/v4.1.0/Animation-Studio-4.1.0-win-x64.exe) · [版本说明](https://github.com/Miyazak1/Animation-Studio/releases/tag/v4.1.0) · [SHA-256 校验文件](https://github.com/Miyazak1/Animation-Studio/releases/download/v4.1.0/SHA256SUMS.txt)
 
 安装包内置 Python 和 Pillow，需系统提供 .NET Framework 4.8 和 WebView2 Runtime。更新前请关闭工作台并备份项目。安装包未签名，Windows 可能提示未知发布者。详见[安装说明](packaging/release.md)。
 
@@ -45,6 +49,7 @@ pwsh -NoProfile -File ./setup.ps1
 安装后可在示例副本中运行以下检查。云端测试使用模拟服务。
 
 ```powershell
+.\.venv\Scripts\python.exe local-tools/test_editing.py
 .\.venv\Scripts\python.exe local-tools/test_spatial.py
 .\.venv\Scripts\python.exe local-tools/test_routes.py
 .\.venv\Scripts\python.exe local-tools/test_stage.py

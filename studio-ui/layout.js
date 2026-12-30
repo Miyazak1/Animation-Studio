@@ -30,6 +30,7 @@ function chooseLayout(cmd,ratio){
 async function copyContext(){
  const keys=[...new Set([...marks,...(['viewer','compare','board','review','library','visual','modeling','routes'].includes(view)?[active]:[]),...(view==='compare'?[compare]:[])])];
  const context={project:D.cfg.title,stage:D.phase.name,view,shot:view==='routes'&&routeScope==='shot'?routeKey:['shots','wall','production','acting','prompts','generate'].includes(view)?page:'',subject:['breakdown','worlds','design','space','modeling','routes'].includes(view)?subject:'',route:view==='routes'?currentRoute4()?.route||'':'',document:view==='docs'?D.docs[doc]:'',compare:view==='compare'?[compare,active]:[],seconds:isVid(get())?videoSec:undefined,materials:keys.map(k=>get(k)).filter(Boolean).map(r=>({id:r.id,name:r.name,state:r.state,path:r.path,shots:r.shots}))};
+ if(D.edit?.lock){const l=D.edit.lock;context.lockedEdit={id:l.id,refs:l.refs,status:l.status}}
  await ask('clipboard',{text:JSON.stringify(context,null,2)});toast('已复制项目上下文与相对路径，不含文件')
 }
 function showMonitor(){
@@ -37,7 +38,7 @@ function showMonitor(){
  if(view==='modeling'||view==='routes'){
    const pic=preview4(get());
    if(!pic)return false;
-   openAsset(pic.id);return true
+   openAsset(pic.id,false);return true
  }
  const row=[...marks].reverse().map(k=>get(k)).find(media)||
  (['library','visual','review'].includes(view)&&media(get())?get():null)||
@@ -45,7 +46,7 @@ function showMonitor(){
  (view==='breakdown'||view==='design'||view==='worlds'||view==='space'?get(document.querySelector('.sheet [data-id]')?.dataset.id||''):null)||
  items.find(media);
  if(!row)return false;
- openAsset(row.id);return true
+ openAsset(row.id,false);return true
 }
 function requestLayout(cmd,ratio=0,token='',direct=false,agent='',windowKey=''){
  if($('modal').open)$('modal').close();
@@ -75,13 +76,4 @@ function layoutChanged(x){
  openMonitor=false;
  if(x.message)toast(x.message);
  if(layoutToken){post('ack',{token:layoutToken,agent:paired?activeAgent:'',error:x.message||'',layout:full?'immersive':paired?'pair':'solo'});layoutToken=''}
-}
-function layoutFooter(){
- const monitor=paired&&['viewer','compare','board'].includes(view);
- document.body.classList.toggle('monitor',monitor);
- if(!monitor)return;
- $('status').innerHTML=I('link')+'<span>'+(marks.length?'已选 '+marks.length+' 项':'当前画面')+'</span> · <span id="saved">正在记录选择</span>'+grow+
- B('复制上下文','copyContext','doc')+(marks.length>=2?B(marks.length===2?'对比':'联看',marks.length===2?'compare':'board','compare'):'')+
- (marks.length?B('清除选择','clear'):'');
- if(smoke)$('saved').textContent='预览模式'
 }

@@ -1,0 +1,58 @@
+/* A single status line keeps the editing target separate from browsing. */
+body.multi #status{
+ display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0;
+ padding:0 16px;background:var(--side);color:var(--dim);font-size:13px
+}
+body.multi:not(.full){grid-template-rows:54px minmax(0,1fr) 43px}
+body.monitor.multi:not(.full){grid-template-rows:48px minmax(0,1fr) 44px}
+body.full.multi:not(.idle){grid-template-rows:0 minmax(0,1fr) 40px}
+body.full.idle #status{display:none}
+body.multi #status button{flex:none;gap:6px;color:inherit;min-height:28px}
+body.multi #status button:hover{background:var(--p);color:var(--ink)}
+#saved{display:inline-flex;gap:5px;align-items:center;flex:none}
+#saved[data-state=saved] svg{color:#78b49a}
+#saved[data-state=expired]{color:var(--hot)}
+#saved[data-state=failed]{color:#e78b79}
+body.light #saved[data-state=saved] svg{color:#257452}
+body.light #saved[data-state=failed]{color:#ad3329}
+#status .context41{min-width:0;max-width:35%;font-size:12px}
+#status .clear41{color:var(--ink)}
+#status .locked41 strong{font-weight:500}
+body.multi #status .locked41{min-width:94px;flex:0 1 auto;color:var(--hot)}
+#status .locked41 .clip{min-width:0;text-align:left}
+body.multi #status .edit41{padding:4px 11px;color:var(--hot);background:var(--sel);font-weight:500}
+body.multi #status .edit41:hover{background:var(--hot);color:var(--bg)}
+#status .locked41 small{color:var(--dim);font-size:12px;white-space:nowrap}
+#status button:focus-visible{border-color:var(--hot)}
+#status button[disabled]{pointer-events:none}
+.edits41{display:grid;gap:5px;margin:15px 0;max-height:46vh;overflow:auto}
+.target41{display:flex;align-items:center;gap:8px;background:var(--p);border-radius:7px;padding:8px 11px}
+.target41 label{display:flex;align-items:center;cursor:pointer;gap:10px}
+.target41 label:first-child{min-width:0;flex:1}
+.target41 input{flex:none;width:16px;height:16px;accent-color:#ecae70}
+.target41 img{display:block;width:clamp(52px,12vw,84px);height:48px;object-fit:contain;background:var(--bg);border-radius:4px}
+.target41 span{min-width:0}
+.target41 b,.target41 small{display:block;overflow-wrap:anywhere;font-weight:400}
+.target41 .ref41{flex:none;color:var(--dim);font-size:13px;gap:4px}
+.target41:has(input[type=radio]:checked){background:var(--sel);color:var(--hot)}
+.target41:has(input[type=radio]:checked) .ref41{visibility:hidden}
+@media (max-width:1100px){
+ body.multi #status{padding:0 10px;gap:6px;font-size:12px}
+ #status .minor41 span{display:none}
+ body.multi #status .minor41{padding-inline:6px}
+}
+@media (max-width:850px){
+ #status .locked41 small,#status:has(.locked41) .context41,#status .current41{display:none}
+ #status .context41{max-width:24%}
+ body.multi #status{gap:3px}
+}
+@media (max-width:690px){
+ #saved span{display:none}
+ body.multi #status .minor41{padding-inline:4px}
+ body.multi #status .locked41{gap:4px}
+}
+@media (max-width:580px){
+ body.multi #status{padding:0 6px;gap:1px}
+ #status .context41{max-width:27%}
+ #status .locked41 svg{display:none}
+}
